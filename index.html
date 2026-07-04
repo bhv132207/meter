@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electro Budgeter</title>
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-50 font-sans min-h-screen flex flex-col">
+
+    <!-- ========================================== -->
+    <!-- SCREEN 1: APP LAUNCH & LANG (19650.jpg) -->
+    <!-- ========================================== -->
+    <div id="screen-launch" class="fixed inset-0 bg-emerald-600 flex flex-col justify-between p-6 z-50 text-white transition-all duration-300">
+        <div class="flex-1 flex flex-col justify-center items-center text-center">
+            <div class="bg-white text-emerald-600 p-5 rounded-full shadow-lg mb-4">
+                <i data-lucide="zap" class="w-16 h-16"></i>
+            </div>
+            <h1 class="text-4xl font-extrabold tracking-tight mb-2">Electro Budgeter</h1>
+            <p class="text-emerald-100 italic text-base">"Track, save, control your energy."</p>
+        </div>
+        
+        <div class="max-w-md w-full mx-auto space-y-4 bg-white/10 p-6 rounded-2xl backdrop-blur-sm">
+            <label class="block text-sm font-medium">Select Language / மொழி தேர்வு</label>
+            <select id="lang-select" class="w-full bg-white text-slate-800 rounded-xl p-3.5 outline-none font-medium text-lg">
+                <option value="en">English</option>
+                <option value="ta">Tamil (தமிழ்)</option>
+            </select>
+            <button onclick="nextScreen('screen-launch', 'screen-register')" class="w-full bg-white text-emerald-700 font-bold p-3.5 rounded-xl shadow-md hover:bg-emerald-50 transition text-lg">
+                Continue
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 2: USER REGISTRATION (19650.jpg) -->
+    <!-- ========================================== -->
+    <div id="screen-register" class="fixed inset-0 bg-white p-6 z-40 hidden flex-col justify-between overflow-y-auto">
+        <div class="max-w-md w-full mx-auto pt-8">
+            <h2 class="text-3xl font-bold text-slate-800 mb-2">User Details</h2>
+            <p class="text-slate-500 text-sm mb-8">Create your local tracking profile</p>
+            
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Enter Name</label>
+                    <input type="text" id="reg-name" value="Balaharivignesh" class="w-full border rounded-xl p-3 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Customer ID (EB ID)</label>
+                    <input type="text" id="reg-ebid" value="EB-98765" class="w-full border rounded-xl p-3 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Enter Phone Number</label>
+                    <input type="tel" id="reg-phone" value="9876543210" class="w-full border rounded-xl p-3 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition">
+                </div>
+            </div>
+        </div>
+        <div class="max-w-md w-full mx-auto pb-6">
+            <button onclick="startOtp()" class="w-full bg-emerald-600 text-white font-bold p-3.5 rounded-xl shadow hover:bg-emerald-700 transition text-lg">
+                Get OTP
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 2B: OTP VERIFICATION (19650.jpg) -->
+    <!-- ========================================== -->
+    <div id="screen-otp" class="fixed inset-0 bg-white p-6 z-35 hidden flex-col justify-between overflow-y-auto">
+        <div class="max-w-md w-full mx-auto pt-8">
+            <h2 class="text-3xl font-bold text-slate-800 mb-2">OTP Verification</h2>
+            <p class="text-slate-500 text-sm mb-8">Enter code sent to your device</p>
+            
+            <div class="flex justify-center gap-4 my-8">
+                <input type="text" value="1" class="w-14 h-14 text-center border-2 border-emerald-500 rounded-xl text-2xl font-bold bg-emerald-50/50" disabled>
+                <input type="text" value="2" class="w-14 h-14 text-center border-2 border-emerald-500 rounded-xl text-2xl font-bold bg-emerald-50/50" disabled>
+                <input type="text" value="3" class="w-14 h-14 text-center border-2 border-emerald-500 rounded-xl text-2xl font-bold bg-emerald-50/50" disabled>
+                <input type="text" value="4" class="w-14 h-14 text-center border-2 border-emerald-500 rounded-xl text-2xl font-bold bg-emerald-50/50" disabled>
+            </div>
+            
+            <p class="text-center text-sm text-slate-400">Resend OTP available in <span id="otp-timer" class="text-emerald-600 font-bold">30</span> seconds</p>
+        </div>
+        <div class="max-w-md w-full mx-auto pb-6">
+            <button onclick="nextScreen('screen-otp', 'screen-budget')" class="w-full bg-emerald-600 text-white font-bold p-3.5 rounded-xl shadow hover:bg-emerald-700 transition text-lg">
+                Verify Button
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 3: BUDGET & PLAN SETUP (19649.jpg) -->
+    <!-- ========================================== -->
+    <div id="screen-budget" class="fixed inset-0 bg-white p-6 z-30 hidden flex-col justify-between overflow-y-auto">
+        <div class="max-w-md w-full mx-auto pt-4 space-y-6">
+            <h2 class="text-3xl font-bold text-slate-800">Budget & Plan Setup</h2>
+            
+            <div>
+                <label class="block text-sm font-semibold text-slate-600 mb-1.5">Step 1: Enter Budget (₹)</label>
+                <input type="number" id="setup-budget" value="1500" class="w-full border rounded-xl p-3 outline-none focus:border-emerald-500 text-lg">
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-slate-600 mb-1.5">Step 2: Select Plan Type</label>
+                <div class="grid grid-cols-2 gap-4">
+                    <button id="btn-prepaid" onclick="togglePlanType('prepaid')" class="p-3.5 border-2 border-emerald-600 bg-emerald-50 text-emerald-700 font-bold rounded-xl text-center text-lg transition">Prepaid</button>
+                    <button id="btn-postpaid" onclick="togglePlanType('postpaid')" class="p-3.5 border rounded-xl text-slate-600 text-center text-lg transition">Postpaid</button>
+                </div>
+            </div>
+
+            <div id="duration-wrapper">
+                <label class="block text-sm font-semibold text-slate-600 mb-1.5">Step 3: Duration (*For prepaid only)</label>
+                <select id="setup-duration" class="w-full border rounded-xl p-3 text-lg bg-white">
+                    <option value="1">1 Month</option>
+                    <option value="2">2 Months</option>
+                    <option value="3">3 Months</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-slate-600 mb-1.5">Step 4: Payment (*For prepaid only)</label>
+                <div class="grid grid-cols-3 gap-3 text-sm font-semibold text-center text-slate-600">
+                    <div class="border-2 border-emerald-500 text-emerald-600 p-3 rounded-xl bg-emerald-50/30 cursor-pointer">UPI</div>
+                    <div class="border p-3 rounded-xl bg-slate-50 opacity-50 cursor-not-allowed">Net Banking</div>
+                    <div class="border p-3 rounded-xl bg-slate-50 opacity-50 cursor-not-allowed">Wallet</div>
+                </div>
+                <div class="mt-3 text-sm text-slate-500 bg-slate-100 p-3 rounded-xl flex justify-between items-center">
+                    <span>Auto-filled Amount:</span>
+                    <span class="font-bold text-slate-800 text-base">₹<span id="auto-fill-val">1500</span></span>
+                </div>
+            </div>
+
+            <div class="text-xs text-amber-700 bg-amber-50 p-3.5 border border-amber-200 rounded-xl leading-relaxed">
+                <strong>* Note:</strong> Cannot change later. Edit before confirming selection. If dues are there, try to pay as soon as possible in bottom!
+            </div>
+        </div>
+
+        <div class="max-w-md w-full mx-auto pb-4 mt-6">
+            <button onclick="confirmSetup()" class="w-full bg-emerald-600 text-white font-bold p-3.5 rounded-xl shadow-md hover:bg-emerald-700 transition text-lg">
+                Step 5: Confirm Selection
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MAIN APP APPLICATION LAYER CONTAINER -->
+    <!-- ========================================== -->
+    <div id="app-main" class="flex-1 flex flex-col hidden overflow-hidden">
+        
+        <!-- Header Branding Bar -->
+        <header class="bg-white border-b px-6 py-4 flex justify-between items-center sticky top-0 z-20 shadow-sm">
+            <div class="flex items-center gap-2.5 text-emerald-600 font-bold text-xl">
+                <i data-lucide="zap" class="w-6 h-6 fill-current"></i>
+                <span id="app-title-text">Electro Budgeter</span>
+            </div>
+            <div class="text-sm bg-slate-100 px-3 py-1.5 rounded-lg text-slate-600 font-mono font-bold" id="display-user">EB-98765</div>
+        </header>
+
+        <!-- Dynamic Content Display Panel -->
+        <main class="flex-1 overflow-y-auto px-4 py-6 max-w-2xl w-full mx-auto space-y-5 pb-24">
+            
+            <!-- ALERTS IN-APP NOTIFICATION BANNER (19644.jpg) -->
+            <div id="alert-banner" class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-xl shadow-sm flex items-start gap-3">
+                <i data-lucide="bell" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5 animate-bounce"></i>
+                <div class="text-sm">
+                    <span class="font-bold text-amber-800 block mb-0.5">Alert System Engine Status:</span>
+                    <p id="alert-banner-text" class="text-amber-700 font-medium">Default System running optimally.</p>
+                    <p class="text-[11px] text-slate-400 mt-1.5 italic">*Hardware Voice Alert Connection: Active Sync</p>
+                </div>
+            </div>
+
+            <!-- AI Morning Suggestion Dashboard Box (19644.jpg) -->
+            <div class="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 p-4 rounded-2xl flex gap-3.5 shadow-sm">
+                <div class="bg-emerald-600 text-white p-2.5 rounded-xl h-10 w-10 flex items-center justify-center shrink-0 shadow-md shadow-emerald-200">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h4 class="text-sm font-bold text-emerald-900">AI Morning Suggestion (Based on yesterday usage)</h4>
+                    <p class="text-sm text-emerald-700 mt-1">Yesterday usage was high between 7-9 pm. Try reducing usage.</p>
+                </div>
+            </div>
+
+            <!-- SCREEN VIEW: HOME DASHBOARD METRICS (19646.jpg) -->
+            <div id="page-home" class="space-y-5 app-page">
+                <div id="dashboard-metrics-top" class="grid grid-cols-2 gap-4">
+                    <!-- Loaded via controller runtime dynamically -->
+                </div>
+
+                <!-- Circular Graphic Custom Usage Gauge Meter -->
+                <div class="bg-white p-6 rounded-2xl border flex flex-col items-center justify-center shadow-sm">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4" id="gauge-title">Gauge (Usage Meter)</span>
+                    <div class="relative w-44 h-44 flex items-center justify-center">
+                        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                            <path class="text-slate-100" stroke-width="3" stroke="currentColor" fill="transparent" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path id="gauge-circle-bar" class="text-emerald-500 transition-all duration-500" stroke-dasharray="65, 100" stroke-width="3" stroke-linecap="round" stroke="currentColor" fill="transparent" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        </svg>
+                        <div class="absolute flex flex-col items-center justify-center">
+                            <span class="text-3xl font-black text-slate-800" id="gauge-center-text">65%</span>
+                            <span class="text-[11px] uppercase font-bold text-slate-400 tracking-wider mt-0.5" id="gauge-sub-text">Used Units</span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-500 font-medium mt-4" id="gauge-bottom-desc">App target evaluation logic metrics loop active</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border space-y-3 shadow-sm text-sm">
+                    <div class="flex justify-between border-b pb-2.5">
+                        <span class="text-slate-500 font-medium">Total Used Units</span>
+                        <span class="font-bold text-slate-800 text-base">130 Units</span>
+                    </div>
+                    <div id="dashboard-due-block" class="flex justify-between items-center pt-1 text-sm font-medium">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Simulation controller handler for demo showcases -->
+                <div class="bg-white p-4 rounded-2xl border text-sm shadow-sm">
+                    <label class="block font-bold text-slate-700 mb-1.5">Adjust Live Slider Usage (Simulate Alerts):</label>
+                    <input type="range" id="usage-simulator" min="10" max="140" value="65" class="w-full accent-emerald-600 h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer" oninput="runSimulationEngine(this.value)">
+                    <span class="text-xs text-slate-400 block mt-2 italic">* Drag slider to force-test the 50%, 100%, and 125% alert evaluation flags.</span>
+                </div>
+            </div>
+
+            <!-- SCREEN VIEW: ANALYTICS MODULE (19645.jpg / 19648.jpg) -->
+            <div id="page-analytics" class="space-y-5 app-page hidden">
+                <h3 class="text-xl font-bold text-slate-800">Peak Hour Analysis</h3>
+                
+                <div class="bg-white p-5 rounded-2xl border space-y-3.5 shadow-sm text-sm">
+                    <div class="flex justify-between items-center">
+                        <span class="text-slate-500 font-medium">Peak Time Windows</span>
+                        <span class="font-semibold bg-amber-50 text-amber-700 px-2.5 py-1 rounded-lg text-xs border border-amber-200">Ex: 7am - 9pm</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-slate-500 font-medium">Units used in peak time</span>
+                        <span class="font-bold text-slate-800">2 Units</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-slate-500 font-medium">Percentage of Total Usage</span>
+                        <span class="font-bold text-emerald-600">40% in peak hours</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border space-y-3 shadow-sm text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500 font-medium">Highest Usage Day</span>
+                        <span class="font-bold text-slate-700">Friday</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500 font-medium">Lowest Usage Day</span>
+                        <span class="font-bold text-slate-700">Monday</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500 font-medium">Average Daily Usage</span>
+                        <span class="font-bold text-emerald-600">4.2 Units/Day</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border space-y-2.5 shadow-sm">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Analysis Engine Conditional Status Check</h4>
+                    <div id="conditional-status-box" class="p-3.5 rounded-xl font-bold text-center text-sm">
+                        <!-- Injected via application loops -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN VIEW: COMPOSITIONAL CHAT BOT DIALOGS (19647.jpg) -->
+            <div id="page-chat" class="flex flex-col h-[500px] bg-white rounded-2xl border overflow-hidden shadow-sm app-page hidden">
+                <div class="bg-slate-50 border-b grid grid-cols-2 text-center text-sm font-bold">
+                    <button class="py-3.5 border-b-2 border-emerald-600 text-emerald-600">Queries</button>
+                    <button class="py-3.5 text-slate-400 hover:text-slate-600" onclick="switchTab('analytics')">Analysis</button>
+                </div>
+
+                <div id="chat-stream-area" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm">
+                    <div class="bg-slate-100 text-slate-700 p-3 rounded-2xl max-w-[80%] self-start rounded-tl-none leading-relaxed">
+                        Welcome! Tap a quick helper option prompt query down below or write anything WhatsApp-style.
+                    </div>
+                </div>
+
+                <!-- Floating Shortcut Quick Prompts array list -->
+                <div class="p-3 bg-slate-50 border-t flex gap-2 overflow-x-auto whitespace-nowrap text-xs">
+                    <button onclick="handleQuickPrompt('Why is my bill high?')" class="bg-white border shadow-sm rounded-full px-3.5 py-1.5 text-slate-600 hover:border-emerald-500 hover:text-emerald-600 transition shrink-0 font-medium">Why is my bill high?</button>
+                    <button onclick="handleQuickPrompt('How to reduce usage?')" class="bg-white border shadow-sm rounded-full px-3.5 py-1.5 text-slate-600 hover:border-emerald-500 hover:text-emerald-600 transition shrink-0 font-medium">How to reduce usage?</button>
+                    <button onclick="handleQuickPrompt('Today usage details')" class="bg-white border shadow-sm rounded-full px-3.5 py-1.5 text-slate-600 hover:border-emerald-500 hover:text-emerald-600 transition shrink-0 font-medium">Today usage details</button>
+                </div>
+
+                <div class="p-3 border-t flex gap-3 bg-white">
+                    <input type="text" id="chat-input-field" placeholder="Type anything like WhatsApp style..." class="flex-1 text-sm border rounded-xl px-3 outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-200">
+                    <button onclick="sendCustomMessage()" class="bg-emerald-600 text-white p-3 rounded-xl hover:bg-emerald-700 transition shadow-sm"><i data-lucide="send" class="w-4 h-4"></i></button>
+                </div>
+            </div>
+
+            <!-- SCREEN VIEW: SETTINGS TILES MODULE (19643.jpg) -->
+            <div id="page-settings" class="space-y-5 app-page hidden">
+                <h3 class="text-xl font-bold text-slate-800">Settings</h3>
+                <div class="bg-white rounded-2xl border divide-y shadow-sm text-sm overflow-hidden">
+                    <div class="p-4 flex justify-between items-center cursor-pointer hover:bg-slate-50 transition" onclick="alert('Change language modal')">
+                        <span class="text-slate-700 font-medium">Change Language</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                    </div>
+                    <div class="p-4 flex justify-between items-center cursor-pointer hover:bg-slate-50 transition">
+                        <span class="text-slate-700 font-medium">Change Phone Number</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                    </div>
+                    <div class="p-4 flex justify-between items-center cursor-pointer hover:bg-slate-50 transition">
+                        <span class="text-slate-700 font-medium">View Profile Details</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                    </div>
+                    <div class="p-4 flex justify-between items-center cursor-pointer hover:bg-slate-50 text-amber-600 transition" onclick="window.location.reload()">
+                        <span class="font-medium">Reset App (Optional)</span>
+                        <i data-lucide="refresh-cw" class="w-4 h-4 text-amber-500"></i>
+                    </div>
+                    <div class="p-4 flex justify-between items-center cursor-pointer hover:bg-slate-50 text-rose-600 transition" onclick="window.location.reload()">
+                        <span class="font-medium">Logout</span>
+                        <i data-lucide="log-out" class="w-4 h-4 text-rose-500"></i>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- GLOBAL STICKY BOTTOM APP FOOTER NAVIGATION BAR -->
+        <nav class="fixed bottom-0 inset-x-0 h-16 bg-white border-t border-slate-200 shadow-lg flex items-center justify-around text-center text-xs text-slate-400 z-20">
+            <button id="nav-home" onclick="switchTab('home')" class="flex flex-col items-center justify-center flex-1 py-2 text-emerald-600 font-bold transition">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="mt-1">Home</span>
+            </button>
+            <button id="nav-analytics" onclick="switchTab('analytics')" class="flex flex-col items-center justify-center flex-1 py-2 transition hover:text-slate-600">
+                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                <span class="mt-1">Analysis</span>
+            </button>
+            <button id="nav-chat" onclick="switchTab('chat')" class="flex flex-col items-center justify-center flex-1 py-2 transition hover:text-slate-600">
+                <i data-lucide="message-square" class="w-5 h-5"></i>
+                <span class="mt-1">Chat Box</span>
+            </button>
+            <button id="nav-settings" onclick="switchTab('settings')" class="flex flex-col items-center justify-center flex-1 py-2 transition hover:text-slate-600">
+                <i data-lucide="settings" class="w-5 h-5"></i>
+                <span class="mt-1">Settings</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- APPLICATION INTERACTION RUNTIME ENGINE     -->
+    <!-- ========================================== -->
+    <script>
+        // Data States Dictionary Configuration
+        let globalAppState = {
+            username: "Balaharivignesh",
+            ebid: "EB-98765",
+            budget: 1500,
+            planType: "prepaid", 
+            currentPercentage: 65
+        };
+
+        // Window screen transition frame helper 
+        function nextScreen(hideId, showId) {
+            document.getElementById(hideId).classList.add('hidden');
+            document.getElementById(showId).classList.remove('hidden');
+            if(showId === 'screen-otp') {
+                document.getElementById(showId).classList.add('flex');
+            }
+        }
+
+        // OTP verification step emulation loops
+        function startOtp() {
+            nextScreen('screen-register', 'screen-otp');
+            let timeLeft = 30;
+            const timerElem = document.getElementById('otp-timer');
+            const countdown = setInterval(() => {
+                timeLeft--;
+                timerElem.textContent = timeLeft;
+                if(timeLeft <= 0) {
+                    clearInterval(countdown);
+                }
+            }, 1000);
+        }
+
+        // Plan parameter settings controller updates
+        function togglePlanType(type) {
+            globalAppState.planType = type;
+            const btnPrepaid = document.getElementById('btn-prepaid');
+            const btnPostpaid = document.getElementById('btn-postpaid');
+            const durationWrapper = document.getElementById('duration-wrapper');
+
+            if(type === 'prepaid') {
+                btnPrepaid.className = "p-3.5 border-2 border-emerald-600 bg-emerald-50 text-emerald-700 font-bold rounded-xl text-center text-lg transition";
+                btnPostpaid.className = "p-3.5 border rounded-xl text-slate-600 text-center text-lg transition";
+                durationWrapper.classList.remove('hidden');
+            } else {
+                btnPostpaid.className = "p-3.5 border-2 border-emerald-600 bg-emerald-50 text-emerald-700 font-bold rounded-xl text-center text-lg transition";
+                btnPrepaid.className = "p-3.5 border rounded-xl text-slate-600 text-center text-lg transition";
+                durationWrapper.classList.add('hidden');
+            }
+        }
+
+        // Instantiates layout shell visibility mapping configuration options fields
+        function confirmSetup() {
+            globalAppState.username = document.getElementById('reg-name').value;
+            globalAppState.ebid = document.getElementById('reg-ebid').value;
+            globalAppState.budget = parseInt(document.getElementById('setup-budget').value) || 1500;
+            
+            document.getElementById('screen-budget').classList.add('hidden');
+            document.getElementById('app-main').classList.remove('hidden');
+            
+            document.getElementById('display-user').textContent = globalAppState.ebid;
+            
+            buildDynamicDashboardView();
+            runSimulationEngine(65);
+        }
+
+        // Populates dashboard card modules layouts relative to chosen variant variables
+        function buildDynamicDashboardView() {
+            const topMetrics = document.getElementById('dashboard-metrics-top');
+            const gaugeTitle = document.getElementById('gauge-title');
+            const dueBlock = document.getElementById('dashboard-due-block');
+
+            if(globalAppState.planType === 'prepaid') {
+                gaugeTitle.textContent = "Gauge (Usage Meter)";
+                topMetrics.innerHTML = `
+                    <div class="bg-white p-4 rounded-2xl border shadow-sm">
+                        <span class="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">Remaining Balance</span>
+                        <span class="text-xl font-black text-slate-800 block mt-0.5">₹${Math.round(globalAppState.budget * 0.35)}</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border shadow-sm">
+                        <span class="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">Today / Allowed Units</span>
+                        <span class="text-base font-bold text-slate-700 block mt-0.5">4.5 / 6.0 Units</span>
+                    </div>
+                `;
+                dueBlock.innerHTML = `
+                    <span class="text-slate-500 font-medium">Due Amount (if bill not paid)</span>
+                    <span class="font-bold text-slate-400 text-right">₹0 (Prepaid Cycle Active)</span>
+                `;
+            } else {
+                gaugeTitle.textContent = "Gauge (Usage Indicator)";
+                topMetrics.innerHTML = `
+                    <div class="bg-white p-4 rounded-2xl border shadow-sm">
+                        <span class="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">Days Left</span>
+                        <span class="text-xl font-black text-amber-600 block mt-0.5">12 Days</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border shadow-sm">
+                        <span class="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">Budget vs. Estimated Bill</span>
+                        <span class="text-sm font-bold text-rose-600 block mt-0.5">₹${globalAppState.budget} / ₹${Math.round(globalAppState.budget * 1.1)}</span>
+                    </div>
+                `;
+                dueBlock.innerHTML = `
+                    <span class="text-rose-600 font-bold flex items-center gap-1.5">
+                        <i data-lucide="alert-triangle" class="w-4 h-4"></i> Overdue Bill Amount
+                    </span>
+                    <span class="font-bold text-rose-600 text-right">₹540 <span class="block text-[10px] text-slate-400 font-normal mt-0.5">(Includes ₹5/day late fee)</span></span>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        // Live simulation threshold engine tracking checks evaluations loops
+        function runSimulationEngine(percent) {
+            globalAppState.currentPercentage = percent;
+            
+            document.getElementById('gauge-circle-bar').setAttribute('stroke-dasharray', `${percent}, 100`);
+            document.getElementById('gauge-center-text').textContent = `${percent}%`;
+
+            const alertBanner = document.getElementById('alert-banner');
+            const alertText = document.getElementById('alert-banner-text');
+            const statusBox = document.getElementById('conditional-status-box');
+
+            if(percent >= 125) {
+                alertBanner.className = "bg-rose-50 border-l-4 border-rose-600 p-4 rounded-xl shadow-sm flex items-start gap-3";
+                alertText.innerHTML = "<strong>CRITICAL ALERT: 125% Exceeded!</strong> Your active consumption has critically outpaced the budget baseline settings plan thresholds.";
+            } else if (percent >= 100) {
+                alertBanner.className = "bg-red-50 border-l-4 border-red-500 p-4 rounded-xl shadow-sm flex items-start gap-3";
+                alertText.innerHTML = "<strong>Alert Trigger: 100% Usage Reached!</strong> Budget limit exhausted. Adjust setup parameters or scale down active home loads.";
+            } else if (percent >= 50) {
+                alertBanner.className = "bg-amber-50 border-l-4 border-amber-500 p-4 rounded-xl shadow-sm flex items-start gap-3";
+                alertText.innerHTML = "<strong>Alert Notification: 50% Usage Hit!</strong> Half of allocation parameters spent.";
+            } else {
+                alertBanner.className = "bg-emerald-50 border-l-4 border-emerald-500 p-4 rounded-xl shadow-sm flex items-start gap-3";
+                alertText.innerHTML = "Default tracking operational. Consumption footprint is tracking normally within parameters.";
+            }
+
+            if(percent > 100) {
+                statusBox.className = "p-3.5 rounded-xl font-bold text-center text-sm bg-red-100 text-red-700";
+                statusBox.textContent = "SHOW OUT: \"over usage warning message\"";
+            } else if (percent < 85) {
+                statusBox.className = "p-3.5 rounded-xl font-bold text-center text-sm bg-emerald-100 text-emerald-700";
+                statusBox.textContent = "SHOW OUT: \"Appreciation message\"";
+            } else {
+                statusBox.className = "p-3.5 rounded-xl font-bold text-center text-sm bg-amber-100 text-amber-700";
+                statusBox.textContent = "SHOW OUT: \"Near limit warning message\"";
+            }
+        }
+
+        // Global Navigation switching view state management engine controls
+        function switchTab(tabId) {
+            document.querySelectorAll('.app-page').forEach(page => page.classList.add('hidden'));
+            document.getElementById(`page-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.classList.remove('text-emerald-600', 'font-bold');
+                btn.classList.add('text-slate-400');
+            });
+            document.getElementById(`nav-${tabId}`).classList.add('text-emerald-600', 'font-bold');
+        }
+
+        // Chat text processing responses generator emulation helper functions
+        function handleQuickPrompt(question) {
+            appendMessage(question, 'user');
+            
+            setTimeout(() => {
+                let answer = "Processing metrics insights details context data...";
+                if(question.includes('high')) {
+                    answer = "AI Analysis: Your bill is projected higher because active load consumption spiked 40% over historical metrics during peak time parameters (7 PM - 9 PM) yesterday.";
+                } else if(question.includes('reduce')) {
+                    answer = "AI Optimization Prescription: Try staggering appliance usage out of peak limits windows or lower baseline constant load targets between 7-9 PM.";
+                } else if(question.includes('details')) {
+                    answer = "Today live metric telemetry tracking shows 4.5 Units utilized out of your optimized baseline allowance constraints blueprint allocation.";
+                }
+                appendMessage(answer, 'ai');
+            }, 500);
+        }
+
+        function sendCustomMessage() {
+            const field = document.getElementById('chat-input-field');
+            if(!field.value.trim()) return;
+            appendMessage(field.value, 'user');
+            field.value = '';
+            
+            setTimeout(() => {
+                appendMessage("AI Assistant: Live message evaluation matches backend parameter logic matrix. Custom telemetry details output display synchronized standard.", 'ai');
+            }, 600);
+        }
+
+        function appendMessage(text, role) {
+            const stream = document.getElementById('chat-stream-area');
+            const row = document.createElement('div');
+            if(role === 'user') {
+                row.className = "bg-emerald-600 text-white p-3 rounded-2xl max-w-[80%] ml-auto text-right rounded-tr-none shadow-sm leading-relaxed";
+            } else {
+                row.className = "bg-slate-100 text-slate-700 p-3 rounded-2xl max-w-[80%] mr-auto rounded-tl-none shadow-sm leading-relaxed";
+            }
+            row.textContent = text;
+            stream.appendChild(row);
+            stream.scrollTop = stream.scrollHeight;
+        }
+
+        document.getElementById('setup-budget').addEventListener('input', (e) => {
+            document.getElementById('auto-fill-val').textContent = e.target.value || 0;
+        });
+
+        // Initialize icons layout
+        lucide.createIcons();
+    </script>
+</body>
+</html>
